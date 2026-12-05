@@ -26,7 +26,7 @@ client.on(Events.MessageCreate, async (message) => {
   if (message.author.bot) return;
 
   if (message.content === '!ping') {
-    message.reply(message.reply('TCF BOT IS ONLINE 🔵⚫'); 🔵⚫');
+    message.reply('TCF BOT IS ONLINE 🔵⚫'); 🔵⚫');
   }
 });
 
