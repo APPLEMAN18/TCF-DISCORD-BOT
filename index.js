@@ -20,15 +20,13 @@ client.once(Events.ClientReady, (bot) => {
   console.log(`TCF ONLINE: ${bot.user.tag}`);
 
   bot.user.setActivity('TCF ON TOP', {
-    type: ActivityType.Playing
-  });
-});
+    type: });
 
 client.on(Events.MessageCreate, async (message) => {
   if (message.author.bot) return;
 
   if (message.content === '!ping') {
-    message.reply('TCF BOT IS ONLINE 🔵⚫');
+    message.reply(message.reply('TCF BOT IS ONLINE 🔵⚫'); 🔵⚫');
   }
 });
 
