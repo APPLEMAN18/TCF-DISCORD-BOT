@@ -1,7 +1,12 @@
 
 require('dotenv').config();
 
-const { Client, GatewayIntentBits, ActivityType } = require('discord.js');
+const {
+  Client,
+  GatewayIntentBits,
+  ActivityType,
+  Events
+} = require('discord.js');
 
 const client = new Client({
   intents: [
@@ -11,15 +16,15 @@ const client = new Client({
   ]
 });
 
-client.once('ready', () => {
-  console.log(`TCF ONLINE: ${client.user.tag}`);
+client.once(Events.ClientReady, (bot) => {
+  console.log(`TCF ONLINE: ${bot.user.tag}`);
 
-  client.user.setActivity('TCF ON TOP', {
+  bot.user.setActivity('TCF ON TOP', {
     type: ActivityType.Playing
   });
 });
 
-client.on('messageCreate', async (message) => {
+client.on(Events.MessageCreate, async (message) => {
   if (message.author.bot) return;
 
   if (message.content === '!ping') {
@@ -27,4 +32,20 @@ client.on('messageCreate', async (message) => {
   }
 });
 
+client.on(Events.InteractionCreate, async (interaction) => {
+  if (!interaction.isChatInputCommand()) return;
+
+  if (interaction.commandName === 'ping') {
+    await interaction.reply('TCF BOT IS ONLINE 🔵⚫');
+  }
+
+  if (interaction.commandName === 'help') {
+    await interaction.reply({
+      content: '**🔵 TCF BOT COMMANDS ⚫**\n\n`/ping` - Check bot status\n`/help` - Show commands',
+      ephemeral: true
+    });
+  }
+});
+
 client.login(process.env.DISCORD_TOKEN);
+
