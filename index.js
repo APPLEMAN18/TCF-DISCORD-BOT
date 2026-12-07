@@ -1,36 +1,29 @@
 
-const { REST, Routes, SlashCommandBuilder } = require('discord.js');
-
-const commands = [
-  new SlashCommandBuilder()
-    .setName('help')
-    .setDescription('Show TCF commands'),
-  new SlashCommandBuilder()
-    .setName('ping')
-    .setDescription('Check bot status')
-].map(command => command.toJSON());
-
-const rest = new REST({ version: '10' })
-  .setToken(process.env.DISCORD_TOKEN);
-
-rest.put(
-  Routes.applicationGuildCommands(
-    process.env.CLIENT_ID,
-    process.env.GUILD_ID
-  ),
-  { body: commands }
-).then(() => {
-  console.log('TCF commands registered!');
-}).catch(console.error);
-
 require('dotenv').config();
 
 const {
   Client,
   GatewayIntentBits,
   ActivityType,
-  Events
+  Events,
+  REST,
+  Routes,
+  SlashCommandBuilder
 } = require('discord.js');
+
+const token = process.env.DISCORD_TOKEN;
+const clientId = process.env.CLIENT_ID;
+const guildId = process.env.GUILD_ID;
+
+const commands = [
+  new SlashCommandBuilder()
+    .setName('help')
+    .setDescription('Show TCF bot commands'),
+
+  new SlashCommandBuilder()
+    .setName('ping')
+    .setDescription('Check TCF bot status')
+].map(command => command.toJSON());
 
 const client = new Client({
   intents: [
@@ -40,21 +33,23 @@ const client = new Client({
   ]
 });
 
-client.once(Events.ClientReady, (bot) => {
+client.once(Events.ClientReady, bot => {
   console.log(`TCF ONLINE: ${bot.user.tag}`);
 
   bot.user.setActivity('TCF ON TOP', {
-    type: });
+    type: ActivityType.Playing
+  });
+});
 
-client.on(Events.MessageCreate, async (message) => {
+client.on(Events.MessageCreate, async message => {
   if (message.author.bot) return;
 
   if (message.content === '!ping') {
-    message.reply('TCF BOT IS ONLINE 🔵⚫'); 🔵⚫');
+    await message.reply('TCF BOT IS ONLINE 🔵⚫');
   }
 });
 
-client.on(Events.InteractionCreate, async (interaction) => {
+client.on(Events.InteractionCreate, async interaction => {
   if (!interaction.isChatInputCommand()) return;
 
   if (interaction.commandName === 'ping') {
@@ -63,44 +58,27 @@ client.on(Events.InteractionCreate, async (interaction) => {
 
   if (interaction.commandName === 'help') {
     await interaction.reply({
-      content: '**🔵 TCF BOT COMMANDS ⚫**\n\n`/ping` - Check bot status\n`/help` - Show commands',
+      content:
+        '**🔵 TCF BOT COMMANDS ⚫**\n\n' +
+        '`/ping` - Check bot status\n' +
+        '`/help` - Show commands\n' +
+        '`!ping` - Check bot status',
       ephemeral: true
     });
   }
 });
 
-client.login(process.env.DISCORD_TOKEN);
+async function startBot() {
+  const rest = new REST({ version: '10' }).setToken(token);
 
-const { REST, Routes, SlashCommandBuilder } = require('discord.js');
+  await rest.put(
+    Routes.applicationGuildCommands(clientId, guildId),
+    { body: commands }
+  );
 
-const commands = [
-  new SlashCommandBuilder()
-    .setName('help')
-    .setDescription('Show TCF bot commands'),
+  console.log('TCF SLASH COMMANDS REGISTERED!');
 
-  new SlashCommandBuilder()
-    .setName('ping')
-    .setDescription('Check if TCF bot is online')
-].map(command => command.toJSON());
+  await client.login(token);
+}
 
-const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
-
-(async () => {
-  try {
-    console.log('Registering TCF commands...');
-
-    await rest.put(
-      Routes.applicationGuildCommands(
-        process.env.CLIENT_ID,
-        process.env.GUILD_ID
-      ),
-      { body: commands }
-    );
-
-    console.log('TCF commands registered!');
-  } catch (error) {
-    console.error(error);
-  }
-})();
-client.login(process.env.DISCORD_TOKEN);
-
+startBot().catch(console.error);
